@@ -71,7 +71,13 @@ export class CapitalLedger {
     if (opts.store) {
       const { events, reads } = opts.store.load();
       for (const e of events) this.record(e);
-      this.staffReads.push(...reads);
+      const seenReads = new Set<string>();
+      for (const r of reads) {
+        const key = JSON.stringify([r.t, r.staff, r.role, r.reason, r.member]);
+        if (seenReads.has(key)) continue;
+        seenReads.add(key);
+        this.staffReads.push(r);
+      }
       this.store = opts.store;
     }
   }
