@@ -1453,7 +1453,7 @@ export async function handleDiscoveryRequest(
   }
 
   if (path === "/discovery/youtube" || path === "/discovery/youtube-rss") {
-    const channelId = url.searchParams.get("channel_id") ?? "UCmockstreet01";
+    const channelId = url.searchParams.get("channel_id")?.trim() || "UCmockstreet01";
     const query = (url.searchParams.get("q") ?? url.searchParams.get("query") ?? "").trim().toLowerCase();
     const paging = parsePaginationWindow(url, {
       defaultLimit: Math.min(limit, 8),
@@ -1494,7 +1494,7 @@ export async function handleDiscoveryRequest(
           `<entry><yt:videoId>${escapeXml(v.videoId)}</yt:videoId><yt:channelId>${escapeXml(channelId)}</yt:channelId><title>${escapeXml(v.title)}</title><author><name>${escapeXml(channelLabel)}</name></author><published>${v.publishedIso}</published><updated>${v.publishedIso}</updated><link rel="alternate" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.videoId)}"/><media:group><media:description>${escapeXml(v.description)}</media:description><media:community><media:statistics views="${v.views}"/></media:community></media:group></entry>`,
       )
       .join("");
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"><title>${escapeXml(channelLabel)}</title><yt:channelId>${escapeXml(channelId)}</yt:channelId>${entries}</feed>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/"><title>${escapeXml(channelLabel)}</title><yt:channelId>${escapeXml(channelId)}</yt:channelId><opensearch:totalResults>${fullList.length}</opensearch:totalResults><opensearch:startIndex>${paging.offset}</opensearch:startIndex><opensearch:itemsPerPage>${paging.limit}</opensearch:itemsPerPage>${entries}</feed>`;
     return {
       service: "discovery",
       response: new Response(xml, {
