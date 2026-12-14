@@ -717,12 +717,12 @@ function bookedVenueObjection(body: string, yn: string): VenueRejectionReason | 
  * Categories per app (matching-e2e-2). slop is dating only; friends is friendship and hobbies (no events category: its plans are social); peon
  * is work; ntwrk is everything but romance (dating lives on slop). Apps not listed use ntwrk's.
  */
-export const ALLOWED_CATEGORIES: Readonly<Record<string, readonly Category[]>> = {
-  ntwrk: ["social", "professional", "hobby", "help", "events", "growth"],
-  slop: ["romance"],
-  friends: ["social", "hobby"],
-  peon: ["professional"],
-};
+export const ALLOWED_CATEGORIES: Readonly<Record<string, readonly Category[]>> = Object.freeze({
+  ntwrk: Object.freeze(["social", "professional", "hobby", "help", "events", "growth"] as const),
+  slop: Object.freeze(["romance"] as const),
+  friends: Object.freeze(["social", "hobby"] as const),
+  peon: Object.freeze(["professional"] as const),
+});
 
 type PendingAsk = { kind: SendKind; at: number; opportunityId?: string; deliveryId?: string; acceptedAt?: number; expiredAt?: number };
 type PendingWho = { verb: "block" | "report"; kind: ReportKind; at: number; targets?: MemberId[] };
