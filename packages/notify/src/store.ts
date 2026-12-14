@@ -180,7 +180,7 @@ export class MemoryNotifyStore implements NotifyStore {
       this.settleDelivery(d, d.target, "ignored", at);
       out.push(copyDelivery(d));
     }
-    return out;
+    return out.sort((a, b) => a.sentAt - b.sentAt);
   }
 
   async insertToken(t: TaskToken) {
