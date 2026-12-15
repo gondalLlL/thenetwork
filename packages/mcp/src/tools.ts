@@ -513,7 +513,7 @@ export function checkArgs(name: ToolName, args: unknown, enumIds: string[], host
     && !(name === "set_availability" && (k === "days" || k === "windows" || k === "quietHours" || k === "timezone" || k === "notes"))
     && !(name === "set_red_lines" && (k === "redLines" || k === "mode"))
     && !(name === "manage_domains" && (k === "enable" || k === "disable" || (supportsWorkModes && k === "work_modes")))
-    && !(name === "prepare_signup" && (k === "firstName" || k === "homeCity" || k === "domains"))
+    && !(name === "prepare_signup" && (k === "firstName" || k === "homeCity" || k === "home_city" || k === "domains"))
     && !(changesLookingFor && k === "ref")
     && !(name === "photo_request" && k === "words"));
   if (extra.length) return { ok: false, message: `This tool does not take ${extra.map(k => `"${k.slice(0, 40)}"`).join(", ")}. It never takes phone numbers, codes or personal details.` };
@@ -531,6 +531,7 @@ export function checkArgs(name: ToolName, args: unknown, enumIds: string[], host
   };
   if (name === "prepare_signup") {
     if (!signupDraftRequestAllowed(host.id, a.app !== undefined, a.app === host.id)) return { ok: false, message: "This draft is not available for that app." };
+    if (a.homeCity === undefined && a.home_city !== undefined) a.homeCity = a.home_city;
     const firstName = typeof a.firstName === "string" ? a.firstName.trim() : "";
     if (!/^[\p{L}][\p{L}\p{M}'’-]{0,49}$/u.test(firstName) || contactOrCode(firstName) || (a.homeCity !== undefined && !isCity(a.homeCity))) return { ok: false, message: "Use only the approved first name and a supported home city." };
     let domains: DomainId[] | undefined;
