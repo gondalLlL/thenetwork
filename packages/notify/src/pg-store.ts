@@ -226,7 +226,8 @@ export class PgNotifyStore implements NotifyStore {
   }
 
   async markTokenRedeemed(token: string, surface: Surface, at: number) {
-    if (!["imessage","sms","rcs","whatsapp","telegram","mcp","chatgpt","claude","grok","local_agent","web"].includes(surface)) return;
+    const knownSurfaces: Record<Surface, true> = { imessage: true, sms: true, rcs: true, whatsapp: true, telegram: true, mcp: true, chatgpt: true, claude: true, grok: true, local_agent: true, web: true };
+    if (!Object.hasOwn(knownSurfaces, surface)) return;
     await this.sql`update notify.task_tokens set redeemed_at = ${new Date(at)}, redeemed_on = ${surface} where token = ${token} and redeemed_at is null`;
   }
 
